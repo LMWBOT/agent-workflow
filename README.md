@@ -1,12 +1,20 @@
 # agent-workflow
 
-Agent skill files. Each skill is a short instruction document an assistant can follow.
+Agent skills for three recurring engineering workflows. Each skill is a
+`SKILL.md` file in Cursor skill format (YAML front matter plus Markdown).
 
 ## Contents
 
-- `skills/zero-token-demo-recorder/SKILL.md` — Record a product UI demo as MP4 and GIF with Playwright and FFmpeg, then run a de-identification scan, instead of using paid AI video generation.
-- `skills/reuse-first/SKILL.md` — Search the shared-library index and the main line before writing new code; run a reuse guard before push; merge verified modules onto the main line; archive and delete stale branches without rewriting history.
-- `skills/doorbell-triage/SKILL.md` — When a watcher reports alert, idle, or done, classify it with a fixed lookup table. Stop on known false alarms. For real issues, change data only or open a ticket; do not edit program code in place.
+- `skills/zero-token-demo-recorder/SKILL.md` — Record a product UI demo
+  as an MP4 and a GIF preview with Playwright and FFmpeg, then run a
+  de-identification scan, instead of using paid AI video generation.
+- `skills/reuse-first/SKILL.md` — Before writing new code, query a
+  shared-library index and git-grep the main line; merge verified
+  modules the same day; retain or archive branches against a ticket
+  ledger.
+- `skills/doorbell-triage/SKILL.md` — When a watcher reports idle, done,
+  or an alert, apply a false-alarm table first; change only operational
+  data, and open a ticket for code changes.
 
 ## License
 

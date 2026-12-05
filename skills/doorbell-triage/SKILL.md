@@ -1,38 +1,39 @@
 ---
 name: doorbell-triage
 description: >-
-  Use when a doorbell or watcher reports alert, idle, or done. Apply the
-  lookup table first. Stop immediately on a known false alarm. For a real
-  problem, open a ticket; do not edit program code yourself.
+  Use when a doorbell or watcher reports alert, idle, or done: apply the
+  lookup table first, end immediately on a known false alarm, and for a
+  real problem open a ticket instead of changing program code yourself.
 ---
 # doorbell-triage
 
-## Lead with the answer
+## Lead with the conclusion
 
-- Apply the table below first. If the report matches a known false alarm,
-  stop: do not call tools and do not dispatch an investigation.
-- For a real problem: find the root cause. Change data only (queue and
-  state files; back them up first and write them with a structured JSON
-  dump). If code must change, open one ticket for a coding worker. Merge
-  the same class of problem into a single ticket.
-- Record one line in that day's operations log for every judgment:
-  machine, ticket name, real or false, root cause, and what was done.
+- Apply the table below first. If it matches a known false alarm, stop:
+  do not call tools and do not dispatch an investigation.
+- For a real problem: find the root cause. Change only operational data
+  files (back them up first and write them atomically). If program code
+  must change, open one ticket for a coding worker. Merge the same class
+  of problem into a single ticket.
+- Record one line in that day's ops log for every judgment: which machine,
+  which ticket, true or false, root cause, and what you did.
 
 ## Lookup table (watcher report to judgment)
 
-| Message | Usually means | Check first |
+| Message | Typical reading | Check first |
 |---|---|---|
-| idle, or `backlog all cooling` | False: cooling-off period | When the next run is allowed; hold and release notes from another assistant |
-| `needs_review: no_code_committed` | A docs-only ticket was treated as a code ticket | Whether the ticket is marked `docs_only`; whether the deliverable was ignored by gitignore |
-| `done`, but STATUS still says running | Real: a background batch was stopped when the turn ended | Whether the row or count target was met; schedule a no-token continuation ticket |
-| ESCALATE, but STATUS says DONE | False: an old STATUS.md was read | Whether STATUS.md was last modified before this ticket started |
-| `branch already used by worktree` | Real: a requeued ticket reused an old branch | Use a new branch name; do not delete the old worktree |
-| An old ticket starts again after a restart | Real: completed tickets were not put on hold first | Stop only your own PIDs; mark the ticket held |
-| `SPEC_LINT_REJECTED` | Real: the ticket format is wrong | The linter output; test files must not be listed in `allowed_files` |
+| idle, or the backlog is all in cooldown | False: in a cooldown | The next runnable time; hold and release notes from another assistant |
+| a "no code committed" review flag | A docs-only ticket was treated as a code ticket | Whether the ticket is marked docs-only; whether the deliverable was ignored by gitignore |
+| done, but status still says running | True: a background batch was stopped when the turn ended | Whether the row or count target was met; file a follow-on ticket that does not call a language model |
+| escalate, but status already says done | False: an old status file was read | Whether the status file modification time is earlier than this ticket's start |
+| branch already used by a worktree | True: a re-queued ticket reused an old branch | Use a new branch name; do not delete the old worktree |
+| after a restart, an old ticket runs again | True: completed tickets were not put on hold first | Stop only your own process IDs; mark the ticket held |
+| a spec-lint rejection | True: the ticket format is wrong | The lint output; test files must not be listed as allowed files |
 
 ## Examples
 
-- An idle doorbell overnight, with the queue showing a cooling-off window
-  until 02:05: judge it a false alarm, write one log line, and stop.
-- Dispatching a coding model to redo work on `no_code_committed` when the
-  deliverable was already present and only hidden by gitignore.
+- An idle doorbell overnight, with the run queue cooling until a later
+  timestamp: false alarm; write one log line and stop.
+- Dispatching a coding worker to redo work on a "no code committed"
+  flag, when the deliverable was already there and only gitignore was
+  hiding it.
